@@ -1,0 +1,143 @@
+/* ── Wrapper positions the dropdown ── */
+.user-pill-wrapper {
+  position: relative;
+}
+
+/* ── User pill as a button ── */
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 5px 12px 5px 5px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.user-pill:hover,
+.user-pill--open {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(160, 80, 255, 0.5);
+}
+
+/* Chevron flip */
+.user-chevron {
+  font-size: 11px;
+  opacity: 0.6;
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.user-chevron--up {
+  transform: rotate(180deg);
+}
+
+/* ── Dropdown card ── */
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 230px;
+  background: #1a1030;
+  border: 1px solid rgba(160, 80, 255, 0.25);
+  border-radius: 14px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(160, 80, 255, 0.08);
+  z-index: 1000;
+  overflow: hidden;
+  animation: dropdown-in 0.15s ease;
+}
+
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.profile-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(160, 80, 255, 0.06);
+}
+
+.profile-dropdown-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.profile-dropdown-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.profile-dropdown-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f0e6ff;
+}
+
+.profile-dropdown-email {
+  font-size: 11.5px;
+  color: #9b7fc7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Divider */
+.profile-dropdown-divider {
+  height: 1px;
+  background: rgba(160, 80, 255, 0.15);
+}
+
+/* Menu list */
+.profile-dropdown-menu {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+/* Menu item */
+.profile-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: #c4a8e8;
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+}
+.profile-dropdown-item:hover {
+  background: rgba(160, 80, 255, 0.1);
+  color: #f0e6ff;
+}
+
+.profile-dropdown-item--danger { color: #f87171; }
+.profile-dropdown-item--danger:hover {
+  background: rgba(248, 113, 113, 0.08);
+  color: #ef4444;
+}
+
+.profile-dropdown-icon {
+  font-size: 14px;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}

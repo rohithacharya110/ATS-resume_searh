@@ -1,0 +1,439 @@
+/* Candidates panel */
+.candidate-panel {
+  flex: 1;
+  min-height: 0;
+  background: linear-gradient(160deg, #180c33, #090018);
+  border-radius: 18px;
+  padding: 12px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(174, 130, 255, 0.16);
+}
+
+.candidate-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.candidate-panel-header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.candidate-panel-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.section-subtitle {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #a69ad6;
+}
+
+.chip-row {
+  display: none;
+}
+
+.chip-search {
+  display: flex;
+  align-items: center;
+}
+
+.chip-search-input {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 100, 230, 0.8);
+  background: rgba(9, 1, 25, 0.96);
+  color: #f5f3ff;
+  font-size: 12px;
+  min-width: 170px;
+}
+
+.chip-search-input::placeholder {
+  color: #7b6cae;
+}
+
+.chip-search-input:focus {
+  outline: none;
+  border-color: #9d7bff;
+  box-shadow: 0 0 0 1px rgba(157, 123, 255, 0.3);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(19, 9, 52, 0.96);
+  border: 1px solid rgba(125, 100, 230, 0.8);
+}
+
+.chip-label {
+  font-size: 11px;
+  color: #a69ad6;
+}
+
+.chip-value {
+  font-size: 12px;
+  color: #f5f3ff;
+}
+
+.error-banner {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(178, 56, 89, 0.18);
+  border: 1px solid rgba(255, 120, 150, 0.6);
+  font-size: 12px;
+  color: #ffd7e0;
+}
+
+.empty-state {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(9, 1, 25, 0.85);
+  border: 1px dashed rgba(130, 105, 230, 0.7);
+  font-size: 13px;
+  color: #c2b7ff;
+}
+
+.candidate-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+  margin-top: 8px;
+  /* hide scrollbar but keep scroll behavior */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.candidate-list::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+.candidate-card {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: radial-gradient(circle at top left, #261149, #0c031f);
+  border: 1px solid rgba(133, 112, 230, 0.6);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.candidate-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.95);
+  border-color: rgba(174, 130, 255, 0.9);
+}
+
+.candidate-card-shortlisted {
+  border-color: rgba(110, 220, 255, 0.95);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(110, 220, 255, 0.6);
+}
+
+.candidate-shortlist-badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(110, 220, 255, 0.16);
+  border: 1px solid rgba(110, 220, 255, 0.7);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.candidate-popup {
+  display: none; /* hover popup disabled now that full modal exists */
+}
+
+.candidate-popup-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #e1d2ff;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.candidate-popup-row + .candidate-popup-row {
+  margin-top: 4px;
+}
+
+.candidate-popup-label {
+  color: #8f7aff;
+  font-weight: 500;
+}
+
+.candidate-popup-actions {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.candidate-popup-btn {
+  padding-inline: 10px;
+  font-size: 11px;
+}
+
+/* Full-screen animated modal for candidate details */
+.candidate-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(86, 86, 87, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(5px);
+  animation: candidateModalFadeIn 0.18s ease-out;
+}
+
+.candidate-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 80vh;
+  border-radius: 18px;
+  padding: 16px 20px 14px;
+  background: radial-gradient(
+    circle at top left,
+    rgba(39, 18, 73, 0.92),
+    rgba(5, 0, 18, 0.86)
+  );
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.98),
+    0 0 0 1px rgba(167, 125, 255, 0.5);
+  animation: candidateModalSlideIn 0.22s ease-out;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(10px);
+}
+
+.candidate-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.candidate-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.candidate-modal-score {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7b4bff, #ff00ff);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.candidate-modal-close {
+  border: none;
+  background: transparent;
+  color: #d6ccff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.candidate-modal-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  font-size: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.candidate-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.candidate-modal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.candidate-modal-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #a69ad6;
+}
+
+.candidate-modal-value {
+  font-size: 12px;
+  color: #f5f3ff;
+}
+
+.candidate-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.candidate-modal-action {
+  font-size: 12px;
+}
+
+@keyframes candidateModalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes candidateModalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.candidate-main {
+  display: flex;
+  gap: 10px;
+}
+
+.candidate-avatar-wrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 20%, #6edcff, #4b30ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.candidate-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.candidate-avatar-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.candidate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.candidate-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.candidate-skills {
+  font-size: 12px;
+  color: #d2c9ff;
+}
+
+.candidate-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: #a69ad6;
+}
+
+.candidate-reason {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #e6defe;
+}
+
+.reason-label {
+  color: #8f7aff;
+  font-weight: 500;
+}
+
+.candidate-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+}
+
+.candidate-view-details-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.candidate-score-pill {
+  align-self: center;
+  padding: 8px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7b4bff, #ff00ff);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 44px;
+  text-align: center;
+  box-shadow: 0 0 16px rgba(255, 0, 255, 0.5);
+}
+
+.load-more-row {
+  margin-top: 10px;
+  display: block;
+  align-self: center;
+}
+
