@@ -1,74 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import { ChatPanel } from "./components/ChatPanel.jsx";
 import { CandidateList } from "./components/CandidateList.jsx";
 import { UploadPanel } from "./components/UploadPanel.jsx";
 import { extractIntent, executeSearch } from "./api.js";
 
-// ── Profile Dropdown ──────────────────────────────────────────────
-function ProfileDropdown({ onClose }) {
-  return (
-    <div className="profile-dropdown">
-      <div className="profile-dropdown-header">
-        <div className="profile-dropdown-avatar">R</div>
-        <div className="profile-dropdown-info">
-          <span className="profile-dropdown-name">Recruiter</span>
-          <span className="profile-dropdown-email">recruiter@company.com</span>
-        </div>
-      </div>
-
-      <div className="profile-dropdown-divider" />
-
-      <ul className="profile-dropdown-menu">
-        <li>
-          <button className="profile-dropdown-item" onClick={onClose}>
-            <span className="profile-dropdown-icon">👤</span>
-            My Profile
-          </button>
-        </li>
-        <li>
-          <button className="profile-dropdown-item" onClick={onClose}>
-            <span className="profile-dropdown-icon">⚙️</span>
-            Settings
-          </button>
-        </li>
-        <li>
-          <button className="profile-dropdown-item" onClick={onClose}>
-            <span className="profile-dropdown-icon">🔔</span>
-            Notifications
-          </button>
-        </li>
-        <li>
-          <button className="profile-dropdown-item" onClick={onClose}>
-            <span className="profile-dropdown-icon">🌙</span>
-            Dark Mode
-          </button>
-        </li>
-      </ul>
-
-      <div className="profile-dropdown-divider" />
-
-      <ul className="profile-dropdown-menu">
-        <li>
-          <button className="profile-dropdown-item" onClick={onClose}>
-            <span className="profile-dropdown-icon">❓</span>
-            Help & Support
-          </button>
-        </li>
-        <li>
-          <button
-            className="profile-dropdown-item profile-dropdown-item--danger"
-            onClick={onClose}
-          >
-            <span className="profile-dropdown-icon">🚪</span>
-            Sign Out
-          </button>
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-// ── App ────────────────────────────────────────────────────────────
 export function App() {
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -76,31 +11,17 @@ export function App() {
   const [error, setError] = useState("");
   const [messages, setMessages] = useState([]);
   const [intentDraft, setIntentDraft] = useState(null);
-  const [searchMeta, setSearchMeta] = useState(null);
+  const [searchMeta, setSearchMeta] = useState(null); // { total, latency }
 
-  // ── Search settings ──
+  // ── Search settings (from settings bar) ──
   const [dbEngine, setDbEngine] = useState("azure_search");
   const [topK, setTopK] = useState(10);
-  const [searchMode, setSearchMode] = useState("smart");
+  const [searchMode, setSearchMode] = useState("smart"); // "smart" | "manual"
 
   // ── Upload panel toggle ──
   const [showUpload, setShowUpload] = useState(false);
 
-  // ── Profile dropdown ──
-  const [profileOpen, setProfileOpen] = useState(false);
-  const profileRef = useRef(null);
-
-  useEffect(() => {
-    if (!profileOpen) return;
-    function handleClick(e) {
-      if (profileRef.current && !profileRef.current.contains(e.target)) {
-        setProfileOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [profileOpen]);
-
+  // Convert backend intent → flat UI shape
   function backendIntentToUI(query, backendIntent) {
     const i = backendIntent ?? {};
     return {
@@ -117,6 +38,7 @@ export function App() {
     };
   }
 
+  // Convert UI form → backend execute payload
   function uiIntentToPayload(uiIntent) {
     const base = uiIntent._backendIntent ?? {};
     return {
@@ -192,6 +114,7 @@ export function App() {
     setSearchMeta(null);
 
     if (searchMode === "smart") {
+      // Smart mode: extract intent then immediately execute
       setIsLoading(true);
       try {
         const data = await extractIntent(message);
@@ -203,6 +126,7 @@ export function App() {
         setIsLoading(false);
       }
     } else {
+      // Manual mode: show intent editor first
       try {
         const data = await extractIntent(message);
         setIntentDraft(backendIntentToUI(message, data.intent));
@@ -241,29 +165,17 @@ export function App() {
             <span className="app-title">AI Candidate Search Assistant</span>
           </div>
           <div className="app-header-right">
-            {/* ── User pill + dropdown ── */}
-            <div className="user-pill-wrapper" ref={profileRef}>
-              <button
-                type="button"
-                className={`user-pill ${profileOpen ? "user-pill--open" : ""}`}
-                onClick={() => setProfileOpen((v) => !v)}
-                aria-haspopup="true"
-                aria-expanded={profileOpen}
-              >
-                <div className="user-avatar">R</div>
-                <span className="user-name">Recruiter</span>
-                <span className={`user-chevron ${profileOpen ? "user-chevron--up" : ""}`}>▾</span>
-              </button>
-
-              {profileOpen && (
-                <ProfileDropdown onClose={() => setProfileOpen(false)} />
-              )}
+            <div className="user-pill">
+              <div className="user-avatar">R</div>
+              <span className="user-name">Recruiter</span>
+              <span className="user-chevron">▾</span>
             </div>
           </div>
         </header>
 
         {/* ── Settings bar ── */}
         <div className="settings-bar">
+          {/* DB Engine */}
           <div className="settings-group">
             <span className="settings-label">DB Engine</span>
             <div className="settings-toggle-row">
@@ -280,6 +192,7 @@ export function App() {
             </div>
           </div>
 
+          {/* Search mode */}
           <div className="settings-group">
             <span className="settings-label">Search Mode</span>
             <div className="settings-toggle-row">
@@ -302,6 +215,7 @@ export function App() {
             </div>
           </div>
 
+          {/* Top K */}
           <div className="settings-group">
             <span className="settings-label">Top K results</span>
             <div className="settings-toggle-row">
@@ -318,6 +232,7 @@ export function App() {
             </div>
           </div>
 
+          {/* Upload toggle */}
           <div className="settings-group" style={{ marginLeft: "auto" }}>
             <button
               type="button"
