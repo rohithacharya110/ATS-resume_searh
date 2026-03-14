@@ -277,6 +277,13 @@
   font-size: 12px;
   overflow-y: auto;
   padding-right: 4px;
+  /* Hide scrollbar but keep scroll functionality */
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* IE/Edge */
+}
+
+.candidate-modal-body::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
 }
 
 .candidate-modal-section {
@@ -436,4 +443,3 @@
   display: block;
   align-self: center;
 }
-
