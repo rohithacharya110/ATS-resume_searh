@@ -277,6 +277,12 @@
   font-size: 12px;
   overflow-y: auto;
   padding-right: 4px;
+  -ms-overflow-style: none;   /* IE/Edge */
+  scrollbar-width: none;  
+}
+
+.candidate-modal-body::-webkit-scrollbar {
+  display: none;
 }
 
 .candidate-modal-section {
