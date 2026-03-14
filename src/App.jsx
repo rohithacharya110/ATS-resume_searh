@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ChatPanel } from "./components/ChatPanel.jsx";
 import { CandidateList } from "./components/CandidateList.jsx";
 import { UploadPanel } from "./components/UploadPanel.jsx";
-import { extractIntent, executeSearch } from "./api.js";
+import { extractIntent, executeSearch, setupVectorStore } from "./api.js";
 
 export function App() {
   const [query, setQuery] = useState("");
@@ -11,15 +11,59 @@ export function App() {
   const [error, setError] = useState("");
   const [messages, setMessages] = useState([]);
   const [intentDraft, setIntentDraft] = useState(null);
-  const [searchMeta, setSearchMeta] = useState(null); // { total, latency }
+  const [searchMeta, setSearchMeta] = useState(null);
 
-  // ── Search settings (from settings bar) ──
+  // Search settings
   const [dbEngine, setDbEngine] = useState("azure_search");
   const [topK, setTopK] = useState(10);
-  const [searchMode, setSearchMode] = useState("smart"); // "smart" | "manual"
-
-  // ── Upload panel toggle ──
+  const [searchMode, setSearchMode] = useState("smart");
   const [showUpload, setShowUpload] = useState(false);
+  
+  // NEW: Track which DB engines are available
+  const [availableEngines, setAvailableEngines] = useState({
+    azure_search: true,
+    pgvector: false,
+    faiss: true,
+    chromadb: false,
+  });
+  const [engineCheckInProgress, setEngineCheckInProgress] = useState(false);
+
+  // NEW: Check available DB engines on mount
+  React.useEffect(() => {
+    checkAvailableEngines();
+  }, []);
+
+  async function checkAvailableEngines() {
+    setEngineCheckInProgress(true);
+    const engines = ["azure_search", "pgvector", "faiss", "chromadb"];
+    const available = {};
+
+    for (const engine of engines) {
+      try {
+        // Try a test setup call or search to see if engine is available
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL ?? "https://cxsearch-backend-c4d5cdbqhygrb4f2.centralindia-01.azurewebsites.net"}/api/health?engine=${engine}`,
+          { method: "GET" }
+        );
+        available[engine] = response.ok;
+      } catch (e) {
+        console.warn(`Engine ${engine} not available:`, e.message);
+        available[engine] = false;
+      }
+    }
+
+    setAvailableEngines(available);
+    
+    // If current selection is not available, switch to first available
+    if (!available[dbEngine]) {
+      const firstAvailable = engines.find((e) => available[e]);
+      if (firstAvailable) {
+        setDbEngine(firstAvailable);
+        setError(`${dbEngine} not available. Switched to ${firstAvailable}.`);
+      }
+    }
+    setEngineCheckInProgress(false);
+  }
 
   // Convert backend intent → flat UI shape
   function backendIntentToUI(query, backendIntent) {
@@ -114,7 +158,6 @@ export function App() {
     setSearchMeta(null);
 
     if (searchMode === "smart") {
-      // Smart mode: extract intent then immediately execute
       setIsLoading(true);
       try {
         const data = await extractIntent(message);
@@ -126,7 +169,6 @@ export function App() {
         setIsLoading(false);
       }
     } else {
-      // Manual mode: show intent editor first
       try {
         const data = await extractIntent(message);
         setIntentDraft(backendIntentToUI(message, data.intent));
@@ -152,6 +194,15 @@ export function App() {
     setSearchMeta(null);
   }
 
+  function handleDbEngineChange(engine) {
+    if (!availableEngines[engine]) {
+      setError(`${engine} is not available. Please check your backend configuration.`);
+      return;
+    }
+    setDbEngine(engine);
+    setError("");
+  }
+
   return (
     <div className="app-root">
       <div className="app-container">
@@ -173,7 +224,7 @@ export function App() {
           </div>
         </header>
 
-        {/* ── Settings bar ── */}
+        {/* Settings bar */}
         <div className="settings-bar">
           {/* DB Engine */}
           <div className="settings-group">
@@ -183,10 +234,25 @@ export function App() {
                 <button
                   key={eng}
                   type="button"
-                  className={`settings-chip ${dbEngine === eng ? "settings-chip-active" : ""}`}
-                  onClick={() => setDbEngine(eng)}
+                  className={`settings-chip ${
+                    dbEngine === eng ? "settings-chip-active" : ""
+                  } ${!availableEngines[eng] ? "settings-chip-disabled" : ""}`}
+                  onClick={() => handleDbEngineChange(eng)}
+                  disabled={!availableEngines[eng] && engineCheckInProgress === false}
+                  title={
+                    !availableEngines[eng]
+                      ? `${eng} not available - check backend`
+                      : `Use ${eng}`
+                  }
                 >
-                  {eng === "azure_search" ? "Azure" : eng === "pgvector" ? "PGVector" : eng === "faiss" ? "FAISS" : "ChromaDB"}
+                  {eng === "azure_search"
+                    ? "Azure"
+                    : eng === "pgvector"
+                    ? "PGVector"
+                    : eng === "faiss"
+                    ? "FAISS"
+                    : "ChromaDB"}
+                  {!availableEngines[eng] && " ✗"}
                 </button>
               ))}
             </div>
@@ -244,7 +310,7 @@ export function App() {
           </div>
         </div>
 
-        {/* ── Upload panel (collapsible) ── */}
+        {/* Upload panel */}
         {showUpload && (
           <UploadPanel dbEngine={dbEngine} onClose={() => setShowUpload(false)} />
         )}
