@@ -40,7 +40,7 @@ export function App() {
           id: `${Date.now()}-a`,
           role: "assistant",
           text: count > 0
-            ? `Found ${count} candidate${count === 1 ? "" : "s"} from ${result.total} evaluated${result.latency ? ` in ${(result.latency / 1000).toFixed(1)}s` : ""}.`
+           ? `Found ${count} candidate${count === 1 ? "" : "s"} matching your search.`
             : "No candidates found. Try refining your search.",
         },
       ]);
