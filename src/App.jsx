@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ChatPanel } from "./components/ChatPanel.jsx";
 import { CandidateList } from "./components/CandidateList.jsx";
 import { UploadPanel } from "./components/UploadPanel.jsx";
-import { extractIntent, executeSearch, setupVectorStore } from "./api.js";
+import { executeSearch, buildIntentFromQuery } from "./api.js";
 
 export function App() {
   const [query, setQuery] = useState("");
@@ -13,121 +13,24 @@ export function App() {
   const [intentDraft, setIntentDraft] = useState(null);
   const [searchMeta, setSearchMeta] = useState(null);
 
-  // Search settings
+  // ── Search settings ──
   const [dbEngine, setDbEngine] = useState("azure_search");
   const [topK, setTopK] = useState(10);
   const [searchMode, setSearchMode] = useState("smart");
+
+  // ── Upload panel toggle ──
   const [showUpload, setShowUpload] = useState(false);
-  
-  // NEW: Track which DB engines are available
-  const [availableEngines, setAvailableEngines] = useState({
-    azure_search: true,
-    pgvector: false,
-    faiss: true,
-    chromadb: false,
-  });
-  const [engineCheckInProgress, setEngineCheckInProgress] = useState(false);
 
-  // NEW: Check available DB engines on mount
-  React.useEffect(() => {
-    checkAvailableEngines();
-  }, []);
-
-  async function checkAvailableEngines() {
-    setEngineCheckInProgress(true);
-    const engines = ["azure_search", "pgvector", "faiss", "chromadb"];
-    const available = {};
-
-    for (const engine of engines) {
-      try {
-        // Try a test setup call or search to see if engine is available
-        const response = await fetch(
-          `${import.meta.env.VITE_API_URL ?? "https://cxsearch-backend-c4d5cdbqhygrb4f2.centralindia-01.azurewebsites.net"}/api/health?engine=${engine}`,
-          { method: "GET" }
-        );
-        available[engine] = response.ok;
-      } catch (e) {
-        console.warn(`Engine ${engine} not available:`, e.message);
-        available[engine] = false;
-      }
-    }
-
-    setAvailableEngines(available);
-    
-    // If current selection is not available, switch to first available
-    if (!available[dbEngine]) {
-      const firstAvailable = engines.find((e) => available[e]);
-      if (firstAvailable) {
-        setDbEngine(firstAvailable);
-        setError(`${dbEngine} not available. Switched to ${firstAvailable}.`);
-      }
-    }
-    setEngineCheckInProgress(false);
-  }
-
-  // Convert backend intent → flat UI shape
-  function backendIntentToUI(query, backendIntent) {
-    const i = backendIntent ?? {};
-    return {
-      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-      originalQuery: query,
-      roleTitle: i.desired_role ?? "",
-      location: i.location ?? "",
-      minExperience: i.min_years != null ? String(i.min_years) : "",
-      seniority: i.seniority ?? "",
-      skills: Array.isArray(i.required_skills) ? i.required_skills.join(", ") : "",
-      preferredSkills: Array.isArray(i.preferred_skills) ? i.preferred_skills.join(", ") : "",
-      industries: Array.isArray(i.industries) ? i.industries.join(", ") : "",
-      _backendIntent: i,
-    };
-  }
-
-  // Convert UI form → backend execute payload
-  function uiIntentToPayload(uiIntent) {
-    const base = uiIntent._backendIntent ?? {};
-    return {
-      query: uiIntent.originalQuery,
-      intent: {
-        ...base,
-        desired_role: uiIntent.roleTitle || base.desired_role || uiIntent.originalQuery,
-        location: uiIntent.location || base.location || null,
-        min_years: uiIntent.minExperience ? Number(uiIntent.minExperience) : base.min_years ?? null,
-        seniority: uiIntent.seniority || base.seniority || null,
-        required_skills: uiIntent.skills
-          ? uiIntent.skills.split(",").map((s) => s.trim()).filter(Boolean)
-          : base.required_skills ?? [],
-        preferred_skills: uiIntent.preferredSkills
-          ? uiIntent.preferredSkills.split(",").map((s) => s.trim()).filter(Boolean)
-          : base.preferred_skills ?? [],
-        industries: uiIntent.industries
-          ? uiIntent.industries.split(",").map((s) => s.trim()).filter(Boolean)
-          : base.industries ?? [],
-      },
-      top_k: topK,
-      db_engine: dbEngine,
-    };
-  }
-
-  function buildFallbackIntent(messageText) {
-    return {
-      id: `${Date.now()}-fb`,
-      originalQuery: messageText,
-      roleTitle: messageText,
-      location: "",
-      minExperience: "",
-      seniority: "",
-      skills: "",
-      preferredSkills: "",
-      industries: "",
-      _backendIntent: {},
-    };
-  }
-
-  async function runSearch(payload) {
+  async function runSearch(uiIntent) {
     setIsLoading(true);
     setError("");
     try {
-      const result = await executeSearch(payload);
+      const result = await executeSearch({
+        query: uiIntent.originalQuery || uiIntent.roleTitle,
+        intent: uiIntent,   // api.js will convert to correct backend field names
+        top_k: topK,
+        db_engine: dbEngine,
+      });
       setCandidates(result.candidates);
       setSearchMeta({ total: result.total, latency: result.latency });
       const count = result.candidates.length;
@@ -157,32 +60,21 @@ export function App() {
     setError("");
     setSearchMeta(null);
 
+    // Build intent client-side (no /api/search/intent call — field names mismatch)
+    const uiIntent = buildIntentFromQuery(message);
+
     if (searchMode === "smart") {
-      setIsLoading(true);
-      try {
-        const data = await extractIntent(message);
-        const payload = uiIntentToPayload(backendIntentToUI(message, data.intent));
-        await runSearch(payload);
-      } catch (e) {
-        console.error(e);
-        setError("Smart search failed: " + e.message);
-        setIsLoading(false);
-      }
+      // Smart mode: search immediately
+      await runSearch(uiIntent);
     } else {
-      try {
-        const data = await extractIntent(message);
-        setIntentDraft(backendIntentToUI(message, data.intent));
-      } catch (e) {
-        console.error(e);
-        setIntentDraft(buildFallbackIntent(message));
-        setError("Could not extract intent. Using basic intent instead.");
-      }
+      // Manual mode: show intent editor first
+      setIntentDraft(uiIntent);
     }
   }
 
   async function handleSubmitIntent(finalUiIntent) {
     if (!finalUiIntent) return;
-    await runSearch(uiIntentToPayload(finalUiIntent));
+    await runSearch(finalUiIntent);
   }
 
   function handleRefineSearch() {
@@ -192,15 +84,6 @@ export function App() {
     setMessages([]);
     setIntentDraft(null);
     setSearchMeta(null);
-  }
-
-  function handleDbEngineChange(engine) {
-    if (!availableEngines[engine]) {
-      setError(`${engine} is not available. Please check your backend configuration.`);
-      return;
-    }
-    setDbEngine(engine);
-    setError("");
   }
 
   return (
@@ -224,9 +107,8 @@ export function App() {
           </div>
         </header>
 
-        {/* Settings bar */}
+        {/* ── Settings bar ── */}
         <div className="settings-bar">
-          {/* DB Engine */}
           <div className="settings-group">
             <span className="settings-label">DB Engine</span>
             <div className="settings-toggle-row">
@@ -234,31 +116,15 @@ export function App() {
                 <button
                   key={eng}
                   type="button"
-                  className={`settings-chip ${
-                    dbEngine === eng ? "settings-chip-active" : ""
-                  } ${!availableEngines[eng] ? "settings-chip-disabled" : ""}`}
-                  onClick={() => handleDbEngineChange(eng)}
-                  disabled={!availableEngines[eng] && engineCheckInProgress === false}
-                  title={
-                    !availableEngines[eng]
-                      ? `${eng} not available - check backend`
-                      : `Use ${eng}`
-                  }
+                  className={`settings-chip ${dbEngine === eng ? "settings-chip-active" : ""}`}
+                  onClick={() => setDbEngine(eng)}
                 >
-                  {eng === "azure_search"
-                    ? "Azure"
-                    : eng === "pgvector"
-                    ? "PGVector"
-                    : eng === "faiss"
-                    ? "FAISS"
-                    : "ChromaDB"}
-                  {!availableEngines[eng] && " ✗"}
+                  {eng === "azure_search" ? "Azure" : eng === "pgvector" ? "PGVector" : eng === "faiss" ? "FAISS" : "ChromaDB"}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Search mode */}
           <div className="settings-group">
             <span className="settings-label">Search Mode</span>
             <div className="settings-toggle-row">
@@ -266,7 +132,7 @@ export function App() {
                 type="button"
                 className={`settings-chip ${searchMode === "smart" ? "settings-chip-active" : ""}`}
                 onClick={() => setSearchMode("smart")}
-                title="Auto: extract intent then immediately search"
+                title="Auto: search immediately"
               >
                 ⚡ Smart
               </button>
@@ -274,14 +140,13 @@ export function App() {
                 type="button"
                 className={`settings-chip ${searchMode === "manual" ? "settings-chip-active" : ""}`}
                 onClick={() => setSearchMode("manual")}
-                title="Review and edit the extracted intent before searching"
+                title="Review and edit intent before searching"
               >
                 ✏️ Manual
               </button>
             </div>
           </div>
 
-          {/* Top K */}
           <div className="settings-group">
             <span className="settings-label">Top K results</span>
             <div className="settings-toggle-row">
@@ -298,7 +163,6 @@ export function App() {
             </div>
           </div>
 
-          {/* Upload toggle */}
           <div className="settings-group" style={{ marginLeft: "auto" }}>
             <button
               type="button"
@@ -310,7 +174,7 @@ export function App() {
           </div>
         </div>
 
-        {/* Upload panel */}
+        {/* ── Upload panel ── */}
         {showUpload && (
           <UploadPanel dbEngine={dbEngine} onClose={() => setShowUpload(false)} />
         )}

@@ -277,13 +277,6 @@
   font-size: 12px;
   overflow-y: auto;
   padding-right: 4px;
-  /* Hide scrollbar but keep scroll functionality */
-  scrollbar-width: none;      /* Firefox */
-  -ms-overflow-style: none;   /* IE/Edge */
-}
-
-.candidate-modal-body::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari, Opera */
 }
 
 .candidate-modal-section {
@@ -425,7 +418,6 @@
   font-size: 12px;
 }
 
-
 .candidate-score-pill {
   align-self: center;
   padding: 8px 11px;
@@ -444,3 +436,4 @@
   display: block;
   align-self: center;
 }
+

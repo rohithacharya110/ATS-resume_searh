@@ -33,9 +33,6 @@ export function CandidateList({ query, candidates, isLoading, error, searchMeta,
             <input type="text" className="chip-search-input" placeholder="Filter candidates…"
               value={filterTerm} onChange={(e) => setFilterTerm(e.target.value)} />
           </form>
-          <button className="ghost-button" type="button" onClick={() => { onRefineSearch?.(); setFilterTerm(""); }}>
-            Refine search
-          </button>
         </div>
       </div>
 
