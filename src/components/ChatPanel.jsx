@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import "../styles/chat-panel.css";
 
-export function ChatPanel({ onSend, isLoading, messages, intentDraft, onUpdateIntent, onSubmitIntent, searchMode }) {
+export function ChatPanel({ onSend, isLoading, messages, intentDraft, onUpdateIntent, onSubmitIntent }) {
   const [input, setInput] = useState("");
   const [localIntent, setLocalIntent] = useState(intentDraft || null);
   const chatWindowRef = useRef(null);
@@ -31,17 +31,12 @@ export function ChatPanel({ onSend, isLoading, messages, intentDraft, onUpdateIn
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
         <span className="chat-panel-title">Chat</span>
-        <span style={{ marginLeft: "auto", fontSize: 11, color: "#7b6cae", padding: "2px 8px", border: "1px solid rgba(120,90,255,0.3)", borderRadius: 999 }}>
-          {searchMode === "smart" ? "⚡ Smart" : "✏️ Manual"}
-        </span>
       </div>
 
       <div className="chat-window" ref={chatWindowRef}>
         {!hasMessages && !isLoading && !localIntent && (
           <div className="chat-empty-state">
-            {searchMode === "smart"
-              ? "Describe the role you need — I'll search instantly."
-              : "Describe the role — I'll extract the intent for you to review first."}
+            Describe the role — I'll extract the intent for you to review first.
           </div>
         )}
 

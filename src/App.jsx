@@ -16,7 +16,6 @@ export function App() {
   // ── Search settings ──
   const [dbEngine, setDbEngine] = useState("azure_search");
   const [topK, setTopK] = useState(10);
-  const [searchMode, setSearchMode] = useState("smart");
 
   // ── Upload panel toggle ──
   const [showUpload, setShowUpload] = useState(false);
@@ -63,13 +62,8 @@ export function App() {
     // Build intent client-side (no /api/search/intent call — field names mismatch)
     const uiIntent = buildIntentFromQuery(message);
 
-    if (searchMode === "smart") {
-      // Smart mode: search immediately
-      await runSearch(uiIntent);
-    } else {
-      // Manual mode: show intent editor first
-      setIntentDraft(uiIntent);
-    }
+    // Always use manual mode: show intent editor first
+    setIntentDraft(uiIntent);
   }
 
   async function handleSubmitIntent(finalUiIntent) {
@@ -126,28 +120,6 @@ export function App() {
           </div>
 
           <div className="settings-group">
-            <span className="settings-label">Search Mode</span>
-            <div className="settings-toggle-row">
-              <button
-                type="button"
-                className={`settings-chip ${searchMode === "smart" ? "settings-chip-active" : ""}`}
-                onClick={() => setSearchMode("smart")}
-                title="Auto: search immediately"
-              >
-                ⚡ Smart
-              </button>
-              <button
-                type="button"
-                className={`settings-chip ${searchMode === "manual" ? "settings-chip-active" : ""}`}
-                onClick={() => setSearchMode("manual")}
-                title="Review and edit intent before searching"
-              >
-                ✏️ Manual
-              </button>
-            </div>
-          </div>
-
-          <div className="settings-group">
             <span className="settings-label">Top K results</span>
             <div className="settings-toggle-row">
               {[5, 10, 20].map((k) => (
@@ -188,7 +160,6 @@ export function App() {
               intentDraft={intentDraft}
               onUpdateIntent={setIntentDraft}
               onSubmitIntent={handleSubmitIntent}
-              searchMode={searchMode}
             />
           </section>
           <section className="results-column">

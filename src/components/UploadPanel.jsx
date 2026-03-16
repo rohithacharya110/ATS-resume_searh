@@ -75,7 +75,7 @@ export function UploadPanel({ dbEngine, onClose }) {
   return (
     <div className="upload-panel">
       <div className="upload-panel-header">
-        <span className="upload-panel-title">📄 Upload Resume / CSV</span>
+        <span className="upload-panel-title">📄 Upload CSV / Excel</span>
         <button type="button" className="ghost-button" style={{ padding: "4px 10px", fontSize: 12 }} onClick={onClose}>✕ Close</button>
       </div>
 
@@ -88,12 +88,20 @@ export function UploadPanel({ dbEngine, onClose }) {
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
         >
-          <input type="file" ref={fileInputRef} accept=".pdf,.csv" style={{ display: "none" }}
-            onChange={(e) => { if (e.target.files[0]) handleFile(e.target.files[0]); }} />
+          {/* Previous accept for PDFs as well:
+              <input type="file" ref={fileInputRef} accept=".pdf,.csv" ... />
+           */}
+          <input
+            type="file"
+            ref={fileInputRef}
+            accept=".csv,.xlsx"
+            style={{ display: "none" }}
+            onChange={(e) => { if (e.target.files[0]) handleFile(e.target.files[0]); }}
+          />
           {file ? (
             <span style={{ color: "#c2b7ff" }}>📎 {file.name} <span style={{ color: "#7b6cae", fontSize: 11 }}>(click to change)</span></span>
           ) : (
-            <span style={{ color: "#7b6cae" }}>Drop PDF or CSV here, or click to browse</span>
+            <span style={{ color: "#7b6cae" }}>Drop CSV or Excel here, or click to browse</span>
           )}
         </div>
 

@@ -306,6 +306,7 @@ body {
 @media (max-width: 900px) {
   .app-layout {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .chat-panel,
@@ -316,15 +317,65 @@ body {
 
 @media (max-width: 600px) {
   .app-root {
-    padding: 12px;
+    padding: 10px;
   }
 
   .app-header {
-    padding: 10px 12px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
   }
 
-  .section-title {
+  .app-title {
     font-size: 16px;
+  }
+
+  .app-logo-mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .settings-bar {
+    padding: 8px 10px;
+    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .settings-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .settings-toggle-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .upload-options-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .upload-panel-body {
+    padding-inline: 12px;
+  }
+
+  .chat-panel,
+  .candidate-panel {
+    padding-inline: 12px;
+  }
+
+  .candidate-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .candidate-card-actions {
+    align-self: flex-start;
+  }
+
+  .candidate-score-pill {
+    align-self: flex-start;
   }
 }
 
